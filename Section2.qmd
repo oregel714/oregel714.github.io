@@ -13,14 +13,8 @@ Within my undergraduate coursework at UCSB, I had the opportunity to enroll in E
 
 # Photos of the Mojave/Soils Excursions:
 
+![](media/landscape.jpeg){width="50%"}![](media/point.jpeg){width="50%"} Mojave Landscape and Indigenous Rock Art
 
-![](media/landscape.jpeg){width=50%}![](media/point.jpeg){width=50%}
-Mojave Landscape and Indigenous Rock Art 
+![](media/iris.jpeg){width="50%"}![](media/alice.jpeg){width="50%"} Iris and the Crew
 
-
-![](media/iris.jpeg){width=50%}![](media/alice.jpeg){width=50%}
-Iris and the Crew 
-
-
-![](media/inner.jpeg){width=50%}![](media/mountain.jpeg){width=50%}
-Our beautiful planet 
+![](media/inner.jpeg){width="50%"}![](media/mountain.jpeg){width="50%"} Our beautiful planet

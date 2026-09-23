@@ -14,29 +14,14 @@ knitr::include_graphics("/Users/swaggerboy/github/oregel714.github.io/media/mark
 
 I've had the privilege of being surrounded by people who allow me to photograph them in their environments, thus allowing me to capture their candid likeness. To me, this is the most critical part of my work, and to be completely honest, the reason why I do it in the first place. The following photos are some of my favorite portraits that I've taken of my friends.
 
-# Portraits: 
+# Portraits:
 
+![](media/hayden.jpeg){width="50%"}![](media/mateo.jpeg){width="50%"} Mark, Hayden, and Mateo
 
+![](media/anisha.jpeg){width="50%"}![](media/kelechi.jpeg){width="50%"} Anisha and Kelechi
 
-![](media/hayden.jpeg){width=50%}![](media/mateo.jpeg){width=50%}
-Mark, Hayden, and Mateo
+![](media/kacie.jpeg){width="50%"}![](media/reese.jpeg){width="50%"} Kacie and Reese
 
-![](media/anisha.jpeg){width="50%"}![](media/kelechi.jpeg){width="50%"}
-Anisha and Kelechi
+![](media/ethan.jpeg){width="50%"}![](media/melissa.jpeg){width="50%"} Ethan and Melissa
 
-
-
-![](media/kacie.jpeg){width=50%}![](media/reese.jpeg){width=50%}
-Kacie and Reese
-
-![](media/ethan.jpeg){width=50%}![](media/melissa.jpeg){width=50%}
-Ethan and Melissa 
-
-
-
-![](media/annie.jpeg){width=50%}![](media/zack.jpeg){width=50%}
-Annie and Zach 
-
-
-
-
+![](media/annie.jpeg){width="50%"}![](media/zack.jpeg){width="50%"} Annie and Zach

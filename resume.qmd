@@ -8,4 +8,3 @@ css: styles.css
 Attached below is my resume, please reach out to me if you have any questions. My email is oregel991\@gmail.com.
 
 ![](resume/new_resume.pdf){width="95%" height="700"}
-
