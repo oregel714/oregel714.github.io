@@ -14,4 +14,4 @@ In GEOG 176A - Introduction to GIS, the final project that my group and I chose 
 
 ## Final Map:
 
-![](files/pumamap.png){width=50%}
+![](files/pumamap.png){width="50%"}

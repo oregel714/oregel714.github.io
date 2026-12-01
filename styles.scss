@@ -1,0 +1,25 @@
+/*-- scss:defaults --*/
+//Import Google Fonts 
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Sen:wght@400..800&display=swap');
+
+// Colors 
+$blueish: #5c78cb;
+$green: #027534;
+$greypurple: #5b6082;
+$darkgreen: #2e3e29;
+$maroon: #6b2b3f;
+$salmon: #f38a8e;
+$bone: #e3dac9;
+$cream: #fefbea;
+$softcream: #f5efd6;
+
+// Assign to Quarto Sass variables 
+$navbar-bg: $blueish;     // navbar background
+$navbar-fg: $bone;           // navbar text/icons
+$navbar-hl: $blueish;         // navbar hover highlight
+$body-bg: $bone;             // page background
+$body-color: $darkgreen;          // page text
+$footer-bg: $cream;        // footer background
+$link-color: $blueish;      // hyperlinks
+$code-bg: $cream;          // inline code background
+$code-color: $blueish;    // inline code text

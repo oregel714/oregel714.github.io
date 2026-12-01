@@ -18,21 +18,20 @@ website:
             href: Section2.qmd
           - text: Guitars
             href: Section3.qmd
-      - href: Second Page.qmd
+      - href: project_page.qmd
         text: Project Page
       - href: Rowing.qmd
         text: Rowing 
       - href: resume.qmd
         text: Resume
+      - href: resources.qmd
+        text: Resources
 
 format:
   html:
-    theme:
-      light: zephyr
-      dark: solar
-    mainfont: "Raleway"
+    theme: styles.scss
+    mainfont: "PT Serif"
     headingfont: "Times New Roman"
-    css: styles.css
     toc: true
     page-layout: full
 
