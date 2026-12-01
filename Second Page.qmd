@@ -1,5 +1,5 @@
 ---
-title: "Projects"
+title: "Projects/Assignments"
 listing:
   contents: projects
   sort: false
