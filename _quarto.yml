@@ -19,7 +19,7 @@ website:
           - text: Guitars
             href: Section3.qmd
       - href: project_page.qmd
-        text: Project Page
+        text: Projects and Assignments
       - href: Rowing.qmd
         text: Rowing 
       - href: resume.qmd
