@@ -12,14 +12,31 @@ $salmon: #f38a8e;
 $bone: #e3dac9;
 $cream: #fefbea;
 $softcream: #f5efd6;
+$lightgreen: #b0cb5c;
+$lightred: #cb785c;
+$purplegrey: #9b8699;
+$black: #04050a;
+$soft: #e6ecf8;
+$beige: #faebd7;
+$red: #de2020;
 
 // Assign to Quarto Sass variables 
 $navbar-bg: $blueish;     // navbar background
 $navbar-fg: $bone;           // navbar text/icons
-$navbar-hl: $blueish;         // navbar hover highlight
-$body-bg: $bone;             // page background
+$navbar-hl: $cream;         // navbar hover highlight
+$body-bg: $beige;             // page background
 $body-color: $darkgreen;          // page text
 $footer-bg: $cream;        // footer background
 $link-color: $blueish;      // hyperlinks
-$code-bg: $cream;          // inline code background
+$code-bg: $red;          // inline code background
 $code-color: $blueish;    // inline code text
+
+/*-- scss:rules --*/
+.quarto-grid-item.card {
+  background-color: #ffffff;   // your color
+  border-color: #04050a;       // optional
+}
+.quarto-grid-item .card-img-top,
+.quarto-grid-item .listing-item-img-placeholder {
+  border-bottom: 1px solid #04050a;
+}
