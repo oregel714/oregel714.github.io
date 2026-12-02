@@ -1,0 +1,236 @@
+---
+title: "EDS 223 Homework #4: Texas Blackout"
+subtitle: "Geospatial Analysis & Remote Sensing" 
+author: "Mark Oregel"
+date: 2026-11-22
+format: 
+    pdf: 
+        toc: true
+        code-fold: false
+execute:
+    warning: false
+---
+
+### Preparing data
+
+```{r}
+library(tidyverse)
+library(stars)
+library(sf)
+library(here)
+library(tmap)
+library(gt)
+library(viridisLite)
+library(terra)
+library(geodata)
+library(kableExtra)
+```
+
+### Loading in data
+
+```{r}
+# Load raster files 
+feb_7_a <- read_stars(here('data', 'VNP46A1', 'VNP46A1.A2021038.h08v05.001.2021039064328.tif'))
+feb_7_b <- read_stars(here('data', 'VNP46A1', 'VNP46A1.A2021038.h08v06.001.2021039064329.tif'))
+feb_16_a <- read_stars(here('data', 'VNP46A1', 'VNP46A1.A2021047.h08v05.001.2021048091106.tif'))
+feb_16_b <- read_stars(here('data', 'VNP46A1', 'VNP46A1.A2021047.h08v06.001.2021048091105.tif'))
+
+# Create query objects 
+road_query <- "SELECT * FROM gis_osm_roads_free_1 WHERE fclass='motorway'"
+
+building_query <- "SELECT *
+FROM gis_osm_buildings_a_free_1
+WHERE (type IS NULL AND name IS NULL)
+OR type IN ('residential', 'apartments', 'house', 'static_caravan', 'detached')"
+
+# Load in road data 
+highway <- st_read(here('data', 'gis_osm_roads_free_1.gpkg'), query = road_query, quiet = TRUE)
+
+# Load in building data 
+buildings <- st_read(here('data', 'gis_osm_buildings_a_free_1.gpkg'), query = building_query, quiet = TRUE)
+```
+
+### Check CRS
+
+```{r}
+# Run conditional statement to check CRS
+if (st_crs(buildings) == st_crs(highway)){
+    print('CRS matches!')
+}else{
+    warning('CRS do not match!')
+}
+
+# Transform both CRS to 3083 
+highway <- st_transform(highway, crs = 3083)
+buildings <- st_transform(buildings, crs = 3083)
+
+st_crs(highway) == st_crs(buildings)
+
+```
+
+### Blackout Mask
+
+```{r}
+# Combine both Feb 7th and Feb 16th days into one raster 
+feb_7 <- st_mosaic(feb_7_a, feb_7_b)
+feb_16 <- st_mosaic(feb_16_a, feb_16_b)
+
+# Set extent of Houston
+houston_extent <- st_bbox(
+    c(xmin = -96.5, ymin = 29, xmax = -94.5, ymax = 30.5),
+    crs = st_crs(feb_7)
+)
+
+# Crop data to Houston extent 
+feb_7_houston <- st_crop(feb_7, houston_extent)
+feb_16_houston <- st_crop(feb_16, houston_extent)
+
+# Masking values
+masked_feb_7 <- feb_7_houston
+masked_feb_7[(masked_feb_7 > 1000) | (masked_feb_7 <= 0)] <- NA
+
+masked_feb_16 <- feb_16_houston
+masked_feb_16[(masked_feb_16 > 1000) | (masked_feb_16 <= 0)] <- NA
+
+# Combine to use for light intensity map
+both_days <- c(masked_feb_7, masked_feb_16)
+
+# Calculate difference raster (subtract pre-storm from post-storm)
+diff_raster <- rast(feb_7) - rast(feb_16)
+
+# Reclassifying diff_raster 
+rcl <- matrix(c(
+    -Inf, 200, NA,
+    200, Inf, 1),
+    ncol = 3, 
+    byrow = TRUE)
+
+# Apply reclassification to raster
+rcl_diff <- classify(diff_raster, rcl = rcl)
+
+# Vectorize raster differance 
+vectorized_rcl <- st_as_sf(st_as_stars(rcl_diff), merge = TRUE)
+
+# Crop and transform 
+crop_vector <- st_crop(vectorized_rcl, houston_extent) |> 
+    st_transform(crs = 'EPSG:3083')
+
+
+```
+
+### Maps comparing night light intensities before and after the first two storms
+
+```{r}
+# Change names for map title
+names(both_days) <- c(
+    'Pre-Storm (2-6-2021)',
+    'Post-Storm (2-16-2021)'
+)
+
+# Map for light intensities before and after storm 
+tm_shape(both_days) + 
+    tm_raster(
+        col.legend = tm_legend(
+            title = 'Night Light Intensities',
+            orientation = 'landscape'
+        ),
+        col.scale = tm_scale(values = 'rocket')
+    ) + 
+        tm_facets(ncol = 2, free.scales = FALSE) + 
+        tm_graticules(
+            col = 'white',
+            lwd = 0.3, 
+            alpha = 0.2,
+            labels.size = 0.5,
+            labels.pos = c('left', 'bottom'),
+            n.x = 4, 
+            n.y = 4
+        ) + 
+            tm_title(
+                "Night Light Intensity Pre and Post Storm 2021"
+            )
+
+```
+
+### Exclude highways from the cropped blackout mask
+
+```{r}
+# Create buffer around highways 
+buffer_highway <- highway |> 
+    st_union() |> 
+    st_buffer(dist = 200)
+
+# Remove buffer from blackout mask
+non_highway <- st_difference(crop_vector, buffer_highway)
+
+# Find buildings in blackout zones
+build_blackout <- st_intersection(buildings, non_highway)
+
+
+```
+
+### Identify the number of homes likely impacted by the blackouts
+
+```{r}
+# Find buildings in blackout zones
+build_blackout <- st_intersection(buildings, non_highway)
+
+# Filter 
+blackout_homes <- buildings |> 
+    st_filter(non_highway)
+
+# Number of houses impacted 
+n_houses <- nrow(blackout_homes)
+
+```
+
+The number of houses impacted by the blackout is 157,411.
+
+### Pre-mapping data wrangling for homes
+
+```{r}
+# Convert building polygon to point
+total_homes <- st_centroid(buildings)
+
+# Keep only homes whose osm_id is not in the blackout dataframe
+unaffected_homes <- total_homes[!total_homes$osm_id %in% build_blackout$osm_id, ]
+
+# Convert buildings inside centroid to point
+affected_homes <- st_centroid(build_blackout)
+```
+
+### Map of the homes in Houston that lost power
+
+```{r}
+# Map 
+tm_basemap("OpenStreetMap") + 
+    tm_shape(highway) + 
+    tm_lines(col = 'darkgoldenrod1', lwd = 0.8) + 
+    tm_shape(unaffected_homes) + 
+    tm_dots(fill = 'cornflowerblue', size = 0.01, fill_alpha = 0.3) + 
+    tm_shape(affected_homes) + 
+    tm_dots(fill = 'red', size = 0.01, fill_alpha = 0.5) + 
+    tm_add_legend(
+        type = 'symbols',
+        labels = c('Impacted', 'Non-impacted'),
+        fill = c('red', 'cornflowerblue'),
+        shape = 21,
+        size = 0.6,
+        title = 'Homes Impacted by Blackouts'
+    ) + 
+        tm_add_legend(
+            type = 'lines',
+            labels = 'Highway',
+            col = 'darkgoldenrod1', 
+            lwd = 0.8
+        ) + 
+        tm_title('Houston Homes Impacted by February Winter Storms 2021') + 
+        tm_scalebar(position = c('right', 'bottom'), text.size = 0.5) + 
+        tm_compass(position = c('right', 'top'))
+
+
+```
+
+### Reflection
+
+The winter storm that occurred during February of 2021 caused approximately 157,411 homes to experience a loss of power. Based on this analysis, approximately 33% of the homes, which were quieried for classifying as 'residential', 'apartments', 'house', 'static_caravan', 'detached', experienced a power outage at some point during or after the storm. We selected cells with a decrease greater than 200 nanowatts per square centimeter per steradian to indicate homes that lost power. A limitation of the approaches implemented is the resolution of the raster data. Home data would require finer resolution to produce an accurate picture of homes that were impacted; however, this data likely averaged the values of cells that grouped homes. There are likely more classifications of buildings that were not queried properly and thus not included in the data.
