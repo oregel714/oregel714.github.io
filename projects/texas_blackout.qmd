@@ -7,10 +7,17 @@ format: html
 execute:
     warning: false
 ---
+### Problem Statement: 
+In February 2021, the state of Texas endured three severe snowstorms leaving large populations without power. Our task with Homework #4 is to identify homes that experienced a blackout utilizing data from OpenStreetMap and NASA Visible Infrared Imaging Radiometer Suite (VIIRS) satellite. 
 
-### Preparing data
+With the rising frequency of severe weather events, a scenario like the one in Texas is alarming to say the least. At least 57 people were killed, and property damage totalling over 195 billion dollars was found in the areas that experienced the blackouts (King et al., 2021). Such consequences would constitute a need for infrastructure to be put in place to mitagte these kinds of losses as we are likely to experience weather events, like the ones that occured in Texas, more frequently and potentially with greater severity. 
+
+The following code shows the process of loading in the data as well as taking necessary prepatory steps to ensure we are working with the correct versions of the data. We'll then wrangle the data to plot the houses that were affected by the blackouts. 
+
+### Loading packages
 
 ```{r}
+# Load in necessary packages 
 library(tidyverse)
 library(stars)
 library(sf)
@@ -231,3 +238,7 @@ tm_basemap("OpenStreetMap") +
 ### Reflection
 
 The winter storm that occurred during February of 2021 caused approximately 157,411 homes to experience a loss of power. Based on this analysis, approximately 33% of the homes, which were quieried for classifying as 'residential', 'apartments', 'house', 'static_caravan', 'detached', experienced a power outage at some point during or after the storm. We selected cells with a decrease greater than 200 nanowatts per square centimeter per steradian to indicate homes that lost power. A limitation of the approaches implemented is the resolution of the raster data. Home data would require finer resolution to produce an accurate picture of homes that were impacted; however, this data likely averaged the values of cells that grouped homes. There are likely more classifications of buildings that were not queried properly and thus not included in the data.
+
+### References
+
+King W. Carey et al., July 2021, "The Timeline and Events of the February 2021 Texas Electric Grid Blackouts", https://energy.utexas.edu/ercot-blackout-2021
