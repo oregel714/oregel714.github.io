@@ -202,3 +202,35 @@ plt.legend(loc = 'lower left')
 ### Final Map Reflection
 
 The false color imagery is of the Palisades and Eaton fire as captured by Landsat 8 on February 23, 2025. The false color imagery is displayed using shortwave infrared (swir22) in the red channel, near-infrared (nir08) in the green channel, and red in the blue channel. The Eaton fire perimeter is indicated using orange and the Eaton fire is indicated using red. The colors within them are reflecting the shortwave infrared which is causing them to stand out more than the surrounding green vegetation which is reflected by the near-infrared.
+
+# Part 2: Social Dimensions of Eaton and Palisades Fire
+
+
+### Link for fire perimeters
+
+```{python}
+# URL for fire perimeters
+service_url = 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/1/query?where=1%3D1&outFields=*&f=geojson'
+
+# Reading in fire perimeters file from URL
+fire_perimeters = gpd.read_file(service_url)
+
+fire_perimeters.to_file('fire_perimeters.gpkg', driver = 'GPKG')
+
+# Selecting geometries of fire perimeters for eaton and palisades fires
+la_fires = fire_perimeters.loc[(fire_perimeters['FIRE_NAME'].isin(['EATON', 'PALISADES'])), 'geometry']
+
+
+# Read in additional EJI data
+eji_dictionary = pd.read_csv('data/EJI_2024_California/EJI_DATADICTIONARY_2024.csv',
+                             skiprows=1,
+                             encoding='cp1252')
+
+# Clean names
+eji_dictionary['2024 VARIABLE NAME'] = eji_dictionary['2024 VARIABLE NAME'].str.strip()
+
+
+pd.set_option('display.max_colwidth', 120)
+eji_dictionary.loc[eji_dictionary['MODULE'] == 'SVM', ['2024 VARIABLE NAME', '2024 VARIABLE DESCRIPTION', 'DOMAIN']]
+```
+

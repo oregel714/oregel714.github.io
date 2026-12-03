@@ -41,7 +41,7 @@
         "\n",
         "### Importing Libraries and Data\n"
       ],
-      "id": "d1a0fa43"
+      "id": "b44cbb14"
     },
     {
       "cell_type": "code",
@@ -60,7 +60,7 @@
         "eaton = gpd.read_file('data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')\n",
         "palisades = gpd.read_file('data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp')"
       ],
-      "id": "741b7c07",
+      "id": "1ee329b9",
       "execution_count": null,
       "outputs": []
     },
@@ -70,7 +70,7 @@
       "source": [
         "### Preliminary Fire Data Exploration:\n"
       ],
-      "id": "7eb37fb4"
+      "id": "9bbf9c93"
     },
     {
       "cell_type": "code",
@@ -83,7 +83,7 @@
         "print('Eaton GeoDataFrame is geographic:', eaton.crs.is_geographic)\n",
         "print('Palisades GeoDataFrame is geographic:', palisades.crs.is_geographic)\n"
       ],
-      "id": "8678df45",
+      "id": "ee2e1fdb",
       "execution_count": null,
       "outputs": []
     },
@@ -97,7 +97,7 @@
         "\n",
         "### Preliminary Landsat Data Exploration\n"
       ],
-      "id": "88b14e07"
+      "id": "8807a0fe"
     },
     {
       "cell_type": "code",
@@ -108,7 +108,7 @@
         "with xr.open_dataset('data/landsat8-2025-02-23-palisades-eaton.nc') as landsat:\n",
         "    print(landsat.info())"
       ],
-      "id": "be6f1ffa",
+      "id": "a90fbc3b",
       "execution_count": null,
       "outputs": []
     },
@@ -122,7 +122,7 @@
         "\n",
         "## 4. Restoring geospatial information\n"
       ],
-      "id": "4a583a7b"
+      "id": "90414cf2"
     },
     {
       "cell_type": "code",
@@ -132,7 +132,7 @@
         "print(landsat.rio.crs)\n",
         "# 'None'"
       ],
-      "id": "25d79baf",
+      "id": "f71b66c1",
       "execution_count": null,
       "outputs": []
     },
@@ -144,7 +144,7 @@
         "print(landsat.spatial_ref.crs_wkt)\n",
         "# CRS is EPSG 32611"
       ],
-      "id": "4cbd369e",
+      "id": "fc20d901",
       "execution_count": null,
       "outputs": []
     },
@@ -158,7 +158,7 @@
         "# Verify CRS of landsat dataframe\n",
         "print(landsat.rio.crs)"
       ],
-      "id": "5dee4de8",
+      "id": "ba1bb92b",
       "execution_count": null,
       "outputs": []
     },
@@ -168,7 +168,7 @@
       "source": [
         "## 5. True Color Image\n"
       ],
-      "id": "f3927656"
+      "id": "c813d948"
     },
     {
       "cell_type": "code",
@@ -177,7 +177,7 @@
         "# a. Plot landsat rgb \n",
         "landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()"
       ],
-      "id": "53693baa",
+      "id": "063e9ddb",
       "execution_count": null,
       "outputs": []
     },
@@ -188,7 +188,7 @@
         "# b. Select red, green, and blue bands \n",
         "landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow(robust = True)"
       ],
-      "id": "ac0b3dae",
+      "id": "5ba45971",
       "execution_count": null,
       "outputs": []
     },
@@ -200,7 +200,7 @@
         "# d. Use the .fillna() method for xarray.Dataset to replace any nan values in the Landsat data with zero \n",
         "landsat = landsat.fillna(0)"
       ],
-      "id": "690df054",
+      "id": "12c8b89d",
       "execution_count": null,
       "outputs": []
     },
@@ -215,7 +215,7 @@
         "\n",
         "plt.title('Palisade and Eaton Fire Imagery (2025)')"
       ],
-      "id": "9e315c6e",
+      "id": "883ff512",
       "execution_count": null,
       "outputs": []
     },
@@ -229,7 +229,7 @@
         "\n",
         "Without creating any new variables, create a false color, image, by plotting the shortwave infrared (swirr22), near-infrared, and red variables (in that order).\n"
       ],
-      "id": "e2f2e5d2"
+      "id": "b33e6ecc"
     },
     {
       "cell_type": "code",
@@ -242,7 +242,7 @@
         "\n",
         "plt.title('False Color Image of Eaton and Palisades Fires (2025)')"
       ],
-      "id": "338972fb",
+      "id": "91822047",
       "execution_count": null,
       "outputs": []
     },
@@ -256,7 +256,7 @@
         "\n",
         "b.  Write a figure description for the map including a brief explanantion of how false color imagery is being used.\n"
       ],
-      "id": "7402eaed"
+      "id": "2a4fc265"
     },
     {
       "cell_type": "code",
@@ -270,7 +270,7 @@
         "assert eaton.crs == landsat.rio.crs, 'CRS do not match!'\n",
         "assert palisades.crs == landsat.rio.crs, 'CRS do not match!'"
       ],
-      "id": "885ce7e0",
+      "id": "0e8ecabe",
       "execution_count": null,
       "outputs": []
     },
@@ -284,7 +284,7 @@
         "# Assert both_fires match CRS of landsat data\n",
         "assert both_fires.crs == landsat.rio.crs"
       ],
-      "id": "53e7744e",
+      "id": "3118e674",
       "execution_count": null,
       "outputs": []
     },
@@ -321,7 +321,7 @@
         "# Position legend in the bottom left\n",
         "plt.legend(loc = 'lower left')"
       ],
-      "id": "931c2fe8",
+      "id": "d0c38202",
       "execution_count": null,
       "outputs": []
     },
@@ -331,9 +331,46 @@
       "source": [
         "### Final Map Reflection\n",
         "\n",
-        "The false color imagery is of the Palisades and Eaton fire as captured by Landsat 8 on February 23, 2025. The false color imagery is displayed using shortwave infrared (swir22) in the red channel, near-infrared (nir08) in the green channel, and red in the blue channel. The Eaton fire perimeter is indicated using orange and the Eaton fire is indicated using red. The colors within them are reflecting the shortwave infrared which is causing them to stand out more than the surrounding green vegetation which is reflected by the near-infrared."
+        "The false color imagery is of the Palisades and Eaton fire as captured by Landsat 8 on February 23, 2025. The false color imagery is displayed using shortwave infrared (swir22) in the red channel, near-infrared (nir08) in the green channel, and red in the blue channel. The Eaton fire perimeter is indicated using orange and the Eaton fire is indicated using red. The colors within them are reflecting the shortwave infrared which is causing them to stand out more than the surrounding green vegetation which is reflected by the near-infrared.\n",
+        "\n",
+        "# Part 2: Social Dimensions of Eaton and Palisades Fire\n",
+        "\n",
+        "\n",
+        "### Link for fire perimeters\n"
       ],
-      "id": "276417ba"
+      "id": "d750a3a8"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# URL for fire perimeters\n",
+        "service_url = 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/1/query?where=1%3D1&outFields=*&f=geojson'\n",
+        "\n",
+        "# Reading in fire perimeters file from URL\n",
+        "fire_perimeters = gpd.read_file(service_url)\n",
+        "\n",
+        "fire_perimeters.to_file('fire_perimeters.gpkg', driver = 'GPKG')\n",
+        "\n",
+        "# Selecting geometries of fire perimeters for eaton and palisades fires\n",
+        "la_fires = fire_perimeters.loc[(fire_perimeters['FIRE_NAME'].isin(['EATON', 'PALISADES'])), 'geometry']\n",
+        "\n",
+        "\n",
+        "# Read in additional EJI data\n",
+        "eji_dictionary = pd.read_csv('data/EJI_2024_California/EJI_DATADICTIONARY_2024.csv',\n",
+        "                             skiprows=1,\n",
+        "                             encoding='cp1252')\n",
+        "\n",
+        "# Clean names\n",
+        "eji_dictionary['2024 VARIABLE NAME'] = eji_dictionary['2024 VARIABLE NAME'].str.strip()\n",
+        "\n",
+        "\n",
+        "pd.set_option('display.max_colwidth', 120)\n",
+        "eji_dictionary.loc[eji_dictionary['MODULE'] == 'SVM', ['2024 VARIABLE NAME', '2024 VARIABLE DESCRIPTION', 'DOMAIN']]"
+      ],
+      "id": "4ea585fc",
+      "execution_count": null,
+      "outputs": []
     }
   ],
   "metadata": {
