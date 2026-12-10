@@ -2,6 +2,7 @@
 title: 'EDS-220 HWK-4 Task 2: False Color'
 jupyter: python3
 toc: false
+format: pdf
 ---
 
 **Author**: Mark Oregel
@@ -205,7 +206,6 @@ The false color imagery is of the Palisades and Eaton fire as captured by Landsa
 
 # Part 2: Social Dimensions of Eaton and Palisades Fire
 
-
 ### Link for fire perimeters
 
 ```{python}
@@ -233,4 +233,3 @@ eji_dictionary['2024 VARIABLE NAME'] = eji_dictionary['2024 VARIABLE NAME'].str.
 pd.set_option('display.max_colwidth', 120)
 eji_dictionary.loc[eji_dictionary['MODULE'] == 'SVM', ['2024 VARIABLE NAME', '2024 VARIABLE DESCRIPTION', 'DOMAIN']]
 ```
-

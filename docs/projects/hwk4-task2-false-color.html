@@ -57,7 +57,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -72,7 +72,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-77b71f69ce6e9f99cd865193679bd41a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-bec7e75069b4b0a36b8a24c61cb4a7d6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -100,6 +100,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -171,9 +174,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+    <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="hwk4-task2-false-color.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></div>
 <!-- main -->
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -182,7 +186,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
-<div class="quarto-title-meta column-page">
+<div class="quarto-title-meta column-page-left">
 
     
   
@@ -222,7 +226,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="importing-libraries-and-data" class="level3">
 <h3 class="anchored" data-anchor-id="importing-libraries-and-data">Importing Libraries and Data</h3>
-<div id="c3d85574" class="cell" data-execution_count="1">
+<div id="ff4e15cf" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Import packages</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -239,7 +243,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="preliminary-fire-data-exploration" class="level3">
 <h3 class="anchored" data-anchor-id="preliminary-fire-data-exploration">Preliminary Fire Data Exploration:</h3>
-<div id="9ef3a6de" class="cell" data-execution_count="2">
+<div id="dc7c81e4" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check CRS and projection of GeoDataFrames</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Eaton CRS:'</span>, eaton.crs)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'Palisades CRS:'</span>, palisades.crs)</span>
@@ -259,7 +263,7 @@ Palisades GeoDataFrame is geographic: True</code></pre>
 <p>The CRSs’ of the Eaton perimeter data and the Palisades perimeter dataframes match (EPSG:4269). Additionally, the projections are both geographic.</p>
 <section id="preliminary-landsat-data-exploration" class="level3">
 <h3 class="anchored" data-anchor-id="preliminary-landsat-data-exploration">Preliminary Landsat Data Exploration</h3>
-<div id="1d315915" class="cell" data-execution_count="3">
+<div id="86d7bd42" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Import landsat 8 data using xr.open_dataset()</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Check landsat variables, dimensions, and coordinates</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> xr.open_dataset(<span class="st">'data/landsat8-2025-02-23-palisades-eaton.nc'</span>) <span class="im">as</span> landsat:</span>
@@ -328,7 +332,7 @@ variables:
 </section>
 <section id="restoring-geospatial-information" class="level2">
 <h2 class="anchored" data-anchor-id="restoring-geospatial-information">4. Restoring geospatial information</h2>
-<div id="de156dbb" class="cell" data-execution_count="4">
+<div id="2bb4b9ed" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check CRS of landsat 8 data</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.rio.crs)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 'None'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -336,7 +340,7 @@ variables:
 <pre><code>None</code></pre>
 </div>
 </div>
-<div id="5db7c4c0" class="cell" data-execution_count="5">
+<div id="c6b347e6" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Recheck CRS using .crs_wkt</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(landsat.spatial_ref.crs_wkt)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># CRS is EPSG 32611</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -344,7 +348,7 @@ variables:
 <pre><code>PROJCS["WGS 84 / UTM zone 11N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-117],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32611"]]</code></pre>
 </div>
 </div>
-<div id="b0c68b47" class="cell" data-execution_count="6">
+<div id="3b5b1801" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use rio.write_crs() to manually set CRS of landsat</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>landsat.rio.write_crs(<span class="dv">32611</span>, inplace <span class="op">=</span> <span class="va">True</span>)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -357,7 +361,7 @@ variables:
 </section>
 <section id="true-color-image" class="level2">
 <h2 class="anchored" data-anchor-id="true-color-image">5. True Color Image</h2>
-<div id="d45fe35a" class="cell" data-execution_count="7">
+<div id="e793a17d" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># a. Plot landsat rgb </span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].to_dataarray().plot.imshow()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
@@ -368,7 +372,7 @@ variables:
   xx = (xx * 255).astype(np.uint8)</code></pre>
 </div>
 </div>
-<div id="46f9b9d3" class="cell" data-execution_count="8">
+<div id="4f05718d" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># b. Select red, green, and blue bands </span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].to_dataarray().plot.imshow(robust <span class="op">=</span> <span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stderr">
@@ -383,12 +387,12 @@ variables:
 </div>
 </div>
 </div>
-<div id="6438917f" class="cell" data-execution_count="9">
+<div id="d9fb3978" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># c. To resolve the other warning, identify which bands have nan values. </span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># d. Use the .fillna() method for xarray.Dataset to replace any nan values in the Landsat data with zero </span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> landsat.fillna(<span class="dv">0</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="45569afc" class="cell" data-execution_count="10">
+<div id="444b1dca" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># e. Create a new true color image that gets plotted without warnings </span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -413,7 +417,7 @@ variables:
 <section id="false-color-image" class="level2">
 <h2 class="anchored" data-anchor-id="false-color-image">6. False Color Image</h2>
 <p>Without creating any new variables, create a false color, image, by plotting the shortwave infrared (swirr22), near-infrared, and red variables (in that order).</p>
-<div id="add63249" class="cell" data-execution_count="11">
+<div id="cf551589" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot false color image using shortwave infrared, near-infrared, and red </span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -438,7 +442,7 @@ variables:
 <li><p>Create a map showing the shortwave infrared/near-infrared/red false color image together with both fire perimeters. Customize it appropriately including, at least, an informative title and legend. You may also want to include text on the map to identify which fire is which.</p></li>
 <li><p>Write a figure description for the map including a brief explanantion of how false color imagery is being used.</p></li>
 </ol>
-<div id="51a62b5b" class="cell" data-execution_count="12">
+<div id="2412677b" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Changing CRSs' of Eaton and Palisades to match landsat data (EPSG:32611)</span></span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>eaton <span class="op">=</span> eaton.to_crs(landsat.rio.crs)</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -447,14 +451,14 @@ variables:
 <span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> eaton.crs <span class="op">==</span> landsat.rio.crs, <span class="st">'CRS do not match!'</span></span>
 <span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> palisades.crs <span class="op">==</span> landsat.rio.crs, <span class="st">'CRS do not match!'</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="5585c0c3" class="cell" data-execution_count="13">
+<div id="8a7867c7" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Concatonate both Eaton and Palisades fire perimeters </span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>both_fires <span class="op">=</span> pd.concat([eaton, palisades])</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Assert both_fires match CRS of landsat data</span></span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> both_fires.crs <span class="op">==</span> landsat.rio.crs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="a6a9a115" class="cell" data-execution_count="14">
+<div id="285b4d6f" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize map</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -494,6 +498,284 @@ variables:
 <section id="final-map-reflection" class="level3">
 <h3 class="anchored" data-anchor-id="final-map-reflection">Final Map Reflection</h3>
 <p>The false color imagery is of the Palisades and Eaton fire as captured by Landsat 8 on February 23, 2025. The false color imagery is displayed using shortwave infrared (swir22) in the red channel, near-infrared (nir08) in the green channel, and red in the blue channel. The Eaton fire perimeter is indicated using orange and the Eaton fire is indicated using red. The colors within them are reflecting the shortwave infrared which is causing them to stand out more than the surrounding green vegetation which is reflected by the near-infrared.</p>
+</section>
+</section>
+<section id="part-2-social-dimensions-of-eaton-and-palisades-fire" class="level1">
+<h1>Part 2: Social Dimensions of Eaton and Palisades Fire</h1>
+<section id="link-for-fire-perimeters" class="level3">
+<h3 class="anchored" data-anchor-id="link-for-fire-perimeters">Link for fire perimeters</h3>
+<div id="4db25961" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># URL for fire perimeters</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>service_url <span class="op">=</span> <span class="st">'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/1/query?where=1%3D1&amp;outFields=*&amp;f=geojson'</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Reading in fire perimeters file from URL</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>fire_perimeters <span class="op">=</span> gpd.read_file(service_url)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>fire_perimeters.to_file(<span class="st">'fire_perimeters.gpkg'</span>, driver <span class="op">=</span> <span class="st">'GPKG'</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Selecting geometries of fire perimeters for eaton and palisades fires</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>la_fires <span class="op">=</span> fire_perimeters.loc[(fire_perimeters[<span class="st">'FIRE_NAME'</span>].isin([<span class="st">'EATON'</span>, <span class="st">'PALISADES'</span>])), <span class="st">'geometry'</span>]</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Read in additional EJI data</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>eji_dictionary <span class="op">=</span> pd.read_csv(<span class="st">'data/EJI_2024_California/EJI_DATADICTIONARY_2024.csv'</span>,</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>                             skiprows<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>                             encoding<span class="op">=</span><span class="st">'cp1252'</span>)</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean names</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>eji_dictionary[<span class="st">'2024 VARIABLE NAME'</span>] <span class="op">=</span> eji_dictionary[<span class="st">'2024 VARIABLE NAME'</span>].<span class="bu">str</span>.strip()</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">'display.max_colwidth'</span>, <span class="dv">120</span>)</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>eji_dictionary.loc[eji_dictionary[<span class="st">'MODULE'</span>] <span class="op">==</span> <span class="st">'SVM'</span>, [<span class="st">'2024 VARIABLE NAME'</span>, <span class="st">'2024 VARIABLE DESCRIPTION'</span>, <span class="st">'DOMAIN'</span>]]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">2024 VARIABLE NAME</th>
+<th data-quarto-table-cell-role="th">2024 VARIABLE DESCRIPTION</th>
+<th data-quarto-table-cell-role="th">DOMAIN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">19</td>
+<td>E_MINRTY</td>
+<td>Percentage of persons who identify as Hispanic or Latino (of any race); Black and African American, Not Hispanic or ...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">20</td>
+<td>EPL_MINRTY</td>
+<td>Percentile rank of percentage of persons who identify as Hispanic or Latino (of any race); Black and African America...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">21</td>
+<td>SPL_SVM_DOM1</td>
+<td>Domain consisting of the percentage of persons who identify as Hispanic or Latino (of any race); Black and African A...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">22</td>
+<td>RPL_SVM_DOM1</td>
+<td>Percentile rank of domain consisting of the percentage of persons who identify as Hispanic or Latino (of any race); ...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">23</td>
+<td>E_POV200</td>
+<td>Percentage of persons with income below 200% of the federal poverty level</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">24</td>
+<td>EPL_POV200</td>
+<td>Percentile rank of the percentage of persons with income below 200% of federal poverty level</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">25</td>
+<td>E_NOHSDP</td>
+<td>Percentage of persons with no high school diploma (age 25+)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">26</td>
+<td>EPL_NOHSDP</td>
+<td>Percentile rank of percentage of persons with no high school diploma (age 25+)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">27</td>
+<td>E_UNEMP</td>
+<td>Percentage of persons who are unemployed</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">28</td>
+<td>EPL_UNEMP</td>
+<td>Percentile rank of the percentage of persons who are unemployed</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">29</td>
+<td>E_RENTER</td>
+<td>Percentage of housing units that are renter occupied</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">30</td>
+<td>EPL_RENTER</td>
+<td>Percentile rank of the percentage of housing units that are renter occupied</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">31</td>
+<td>E_HOUBDN</td>
+<td>Percentage of households that make less than 75,000 who are considered burdened by housing costs (i.e., pay greater ...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">32</td>
+<td>EPL_HOUBDN</td>
+<td>Percentile rank of the percentage of households that make less than 75,000 who are considered burdened by housing co...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">33</td>
+<td>E_UNINSUR</td>
+<td>Percentage of persons who are uninsured (i.e., have no health insurance)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">34</td>
+<td>EPL_UNINSUR</td>
+<td>Percentile rank of the percentage of persons who are uninsured</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">35</td>
+<td>E_NOINT</td>
+<td>Percentage of persons without internet</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">36</td>
+<td>EPL_NOINT</td>
+<td>Percentile rank of the percentage of persons without internet</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">37</td>
+<td>SPL_SVM_DOM2</td>
+<td>Domain consisting of persons below 200% of the federal poverty level, with no high school diploma, unemployed, rente...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">38</td>
+<td>RPL_SVM_DOM2</td>
+<td>Percentile rank of the domain consisting of persons below 200% of the federal poverty level, with no high school dip...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">39</td>
+<td>E_AGE65</td>
+<td>Persons aged 65 and older</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">40</td>
+<td>EPL_AGE65</td>
+<td>Percentile rank of the percentage of persons aged 65 and older</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">41</td>
+<td>E_AGE17</td>
+<td>Persons aged 17 and younger</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">42</td>
+<td>EPL_AGE17</td>
+<td>Percentile rank of the percentage of persons aged 17 and younger estimate</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">43</td>
+<td>E_DISABL</td>
+<td>Percentage of civilian noninstitutionalized persons with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">44</td>
+<td>EPL_DISABL</td>
+<td>Percentile rank of the percentage of civilian noninstitutionalized population with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">45</td>
+<td>E_LIMENG</td>
+<td>Percentage of persons (age 5+) who speak English "less than well"</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">46</td>
+<td>EPL_LIMENG</td>
+<td>Percentile rank of the percentage of persons (age 5+) who speak English "less than well"</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">47</td>
+<td>SPL_SVM_DOM3</td>
+<td>Domain consisting of English language proficiency, aged 65 or older, aged 17 or younger, and civilian with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">48</td>
+<td>RPL_SVM_DOM3</td>
+<td>Percentile rank of the domain consisting of English language proficiency, aged 65 or older, aged 17 or younger, and ...</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">49</td>
+<td>E_MOBILE</td>
+<td>Percentage of housing units designated as mobile homes</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">50</td>
+<td>EPL_MOBILE</td>
+<td>Percentile rank of the percentage of housing units designated as mobile homes estimate</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">51</td>
+<td>E_GROUPQ</td>
+<td>Percentage of persons living in group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">52</td>
+<td>EPL_GROUPQ</td>
+<td>Percentile rank of the percentage of persons living in group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">53</td>
+<td>SPL_SVM_DOM4</td>
+<td>Domain consisting of mobile homes and housing with group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">54</td>
+<td>RPL_SVM_DOM4</td>
+<td>Percentile rank of the domain consisting of mobile homes and housing with group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">55</td>
+<td>SPL_SVM</td>
+<td>Summation of the Social Vulnerability Module percentile ranks</td>
+<td>No Value</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">56</td>
+<td>RPL_SVM</td>
+<td>Percentile ranks of Social Vulnerability Module</td>
+<td>No Value</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
 
 
 </section>

@@ -1,20 +1,27 @@
 ---
-title: "EDS 223 Homework #4: Texas Blackout"
+title: "Texas Blackout"
 subtitle: "Geospatial Analysis & Remote Sensing" 
 author: "Mark Oregel"
 date: 2026-11-22
-format: html
+format:
+    html:
+        code-fold: true
+        
 execute:
     warning: false
 ---
-### Problem Statement: 
-In February 2021, the state of Texas endured three severe snowstorms leaving large populations without power. Our task with Homework #4 is to identify homes that experienced a blackout utilizing data from OpenStreetMap and NASA Visible Infrared Imaging Radiometer Suite (VIIRS) satellite. 
 
-With the rising frequency of severe weather events, a scenario like the one in Texas is alarming to say the least. At least 57 people were killed, and property damage totalling over 195 billion dollars was found in the areas that experienced the blackouts (King et al., 2021). Such consequences would constitute a need for infrastructure to be put in place to mitagte these kinds of losses as we are likely to experience weather events, like the ones that occured in Texas, more frequently and potentially with greater severity. 
+### Problem Statement:
 
-The following code shows the process of loading in the data as well as taking necessary prepatory steps to ensure we are working with the correct versions of the data. We'll then wrangle the data to plot the houses that were affected by the blackouts. 
+In February 2021, the state of Texas endured three severe snowstorms leaving large populations without power. Our task is to identify homes that experienced a blackout utilizing data from OpenStreetMap and the NASA Visible Infrared Imaging Radiometer Suite (VIIRS) satellite.
 
-### Loading packages
+With the rising frequency of severe weather events, a scenario like the one in Texas is alarming to say the least. At least 57 people were killed, and property damage totalling over 195 billion dollars was found in the areas that experienced the blackouts (King et al., 2021). The extreme weather took a toll on the fact that most of the power within Texas was coming from natural gas, which is particularly vulnerable to extreme cold temperatures. These consequences highlight the need to put infrastructure in place to mitigate these losses, as we are likely to experience weather events like those that occurred in Texas more frequently and potentially with greater severity.
+
+The following code shows how to load the data and take the necessary preparatory steps to ensure we are working with the correct versions. We'll then wrangle the data to plot the houses that were affected by the blackouts.
+
+### Load packages
+
+To start, I load the necessary packages. The primary packages we'll be utilizing are Simple Features (sf), Thematic Maps (tmap), and Spatiotemporal Arrays (stars).
 
 ```{r}
 # Load in necessary packages 
@@ -23,14 +30,13 @@ library(stars)
 library(sf)
 library(here)
 library(tmap)
-library(gt)
-library(viridisLite)
 library(terra)
 library(geodata)
-library(kableExtra)
 ```
 
-### Loading in data
+### Load data
+
+The first four data in the code chunk are from two days: 2021-02-07 and 2021-02-16. These two days provide two clear, contrasting images with low cloud cover which will ultimately help us visualize the blackouts in Texas. After loading in the raster data, I create query objects to indicate that I'm interested only in roads classified as 'motorways' and buildings classified as 'residential', 'apartments', 'house', 'static_caravan', and 'detached'. This narrows down the data by a lot.
 
 ```{r}
 # Load raster files 
@@ -56,6 +62,8 @@ buildings <- st_read(here('projects', 'data_annie', 'gis_osm_buildings_a_free_1.
 
 ### Check CRS
 
+Checking the CRS is an important step as, without doing so, we can introduce major inaccuracies into our spatial operations. I create a warning that pops up if the input objects do not have the same CRS. Then, I transform both the highway and buildings objects to have the same CRS.
+
 ```{r}
 # Run conditional statement to check CRS
 if (st_crs(buildings) == st_crs(highway)){
@@ -73,6 +81,8 @@ st_crs(highway) == st_crs(buildings)
 ```
 
 ### Blackout Mask
+
+To create the blackout mask, I start by combining the rasters, effectively stacking them on one another using st_mosaic(). Then I create the bounding box of the Houston extent. Once I have my bounding box, I crop the combined raster data to the bounding box I just created. Now the masking can begin. I use the cropped data to turn values greater than 1000 and less than 0 into NA values so they aren't included. I stack both masked data to use for plotting later. Finally, I create a difference raster by subtracting the pre-storm from the post-storm raster. I then created a reclassification matrix which I apply the difference raster to. Once I reclasssify, I want to vectorize the raster objects to turn them into polygons for my map.
 
 ```{r}
 # Combine both Feb 7th and Feb 16th days into one raster 
@@ -124,6 +134,8 @@ crop_vector <- st_crop(vectorized_rcl, houston_extent) |>
 
 ### Maps comparing night light intensities before and after the first two storms
 
+I start the mapping process by changing the names of the vector objects so that when they're mapped, they have appropriate titles. I then input the vector object into tm_shape() for my foundation of the map. Since I want to include two maps, I use tm_facets(ncol = 2), which allows there to be 2 columns for each map. I then use tm_graticules for the background lat and long lines. This map shows the pre-storm and post-storm visible infrared images.
+
 ```{r}
 # Change names for map title
 names(both_days) <- c(
@@ -156,7 +168,11 @@ tm_shape(both_days) +
 
 ```
 
+The resulting maps indicate much less night light after the storm than during the storm. In particular, areas around the outside of the map have almost completely turned off while many small areas in the center of the map have also gone dark.
+
 ### Exclude highways from the cropped blackout mask
+
+Since highways may have experienced differences in their emission of night lights for reasons unrelated to the storms, I exclude locations within 200 meters of all highways in the Houston area.
 
 ```{r}
 # Create buffer around highways 
@@ -175,6 +191,8 @@ build_blackout <- st_intersection(buildings, non_highway)
 
 ### Identify the number of homes likely impacted by the blackouts
 
+To identify the number of homes impacted by the blackouts, I use st_intersect() inputting the buildings object and the object excluding highways. This outputs an object (blackout_homes) that I can use to filter and then print the number of rows in the blackout_homes object that are likely impacted.
+
 ```{r}
 # Find buildings in blackout zones
 build_blackout <- st_intersection(buildings, non_highway)
@@ -185,12 +203,15 @@ blackout_homes <- buildings |>
 
 # Number of houses impacted 
 n_houses <- nrow(blackout_homes)
+print(n_houses)
 
 ```
 
 The number of houses impacted by the blackout is 157,411.
 
 ### Pre-mapping data wrangling for homes
+
+Before I map the homes that lost power, I need to first convert the polygon data into points using st_centroid(). I then want to filter out homes whose osm_id is not within the blackout dataframe. I then am left with the object containing the affected homes which can be mapped.
 
 ```{r}
 # Convert building polygon to point
@@ -204,6 +225,8 @@ affected_homes <- st_centroid(build_blackout)
 ```
 
 ### Map of the homes in Houston that lost power
+
+This time, I added an OSM basemap as the foundation with my highway, unaffected_homes, and affected_homes as data on top of it. The highway data is represented as lines while the unaffected and affected homes are represented as dots. The affected homes are colored in red and the unaffected homes are colored in blue.
 
 ```{r}
 # Map 
@@ -237,7 +260,9 @@ tm_basemap("OpenStreetMap") +
 
 ### Reflection
 
-The winter storm that occurred during February of 2021 caused approximately 157,411 homes to experience a loss of power. Based on this analysis, approximately 33% of the homes, which were quieried for classifying as 'residential', 'apartments', 'house', 'static_caravan', 'detached', experienced a power outage at some point during or after the storm. We selected cells with a decrease greater than 200 nanowatts per square centimeter per steradian to indicate homes that lost power. A limitation of the approaches implemented is the resolution of the raster data. Home data would require finer resolution to produce an accurate picture of homes that were impacted; however, this data likely averaged the values of cells that grouped homes. There are likely more classifications of buildings that were not queried properly and thus not included in the data.
+The winter storm that occurred during February of 2021 caused approximately 157,411 homes to experience a loss of power. Based on this analysis, approximately 33% of the homes, which were queried for classification as 'residential', 'apartments', 'house', 'static_caravan', or 'detached', experienced a power outage at some point during or after the storm. We selected cells with a decrease greater than 200 nanowatts per square centimeter per steradian to indicate homes that lost power. A limitation of the approaches implemented is the resolution of the raster data. Home data would require finer resolution to produce an accurate picture of homes that were impacted; however, this data likely averaged the values of cells that grouped homes. There are likely more classifications of buildings that were not queried properly and thus not included in the data.
+
+Expanding on this analysis would include looking at census tracts of homes that are considered disadvantaged communities and comparing affected homes within these communities with the percentage of homes in non-disadvantaged communities. This could help identify areas that need updated infrastructure for events like this.
 
 ### References
 
