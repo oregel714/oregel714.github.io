@@ -1,0 +1,841 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "---\n",
+        "title: 'Palisades and Eaton Fire Analysis '\n",
+        "jupyter: python3\n",
+        "toc: false\n",
+        "format: pdf\n",
+        "---\n",
+        "\n",
+        "\n",
+        "**Author**: Mark Oregel\n",
+        "\n",
+        "**GitHub Repository Link**: https://github.com/oregel714/eds220-hwk4\n",
+        "\n",
+        "### Purpose:\n",
+        "\n",
+        "Practice utilizing false color imagery to visualize the Eaton and Palisades fire scars from February 2025.\n",
+        "\n",
+        "### Highlights:\n",
+        "\n",
+        "-   Utlizing rioaxarray to load in data and wrangle raster data (fire perimeter data)\n",
+        "-   Matching and writing CRS of relevant data\n",
+        "-   Maniuplation of data for the purpose of visualization\n",
+        "-   Creating true and false color images with comparison\n",
+        "-   Exploring how to plot and combine raster data\n",
+        "\n",
+        "### About the data: Datasets description:\n",
+        "\n",
+        "The first dataset that we utlize in this notebook comes from the Landsat 8 satellite, courtesy of the Microsoft Planetary Computer data catalog. This dataset consists of color bands (red, green, blue, shortwave infrared, and near-infrared).\n",
+        "\n",
+        "The second dataset consists of perimeter data of the Eaton and Palisades fires from February of 2025. This dataset was retrieved from the official ArcGIS page of Los Angeles County. This data was access November 21, 2026.\n",
+        "\n",
+        "### References:\n",
+        "\n",
+        "Microsoft planetary computer. (2024). Microsoft.Com.\\[Dataset\\] https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2. \\[Accessed: Nov 20, 2026\\]\n",
+        "\n",
+        "Los Angeles Couny. (2025). Palisades and Eaton dissolved fire perimeters (2025). Arcgis.Com.\\[Dataset\\] https://egis-lacounty.hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about. \\[Accessed: Nov 21, 2026\\]\n",
+        "\n",
+        "### Importing Libraries and Data\n"
+      ],
+      "id": "10461cf3"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Import packages\n",
+        "import os\n",
+        "import numpy as np\n",
+        "import pandas as pd\n",
+        "import geopandas as gpd\n",
+        "import xarray as xr\n",
+        "import matplotlib.pyplot as plt\n",
+        "import rioxarray as rio\n",
+        "\n",
+        "# Import fire perimeter data\n",
+        "eaton = gpd.read_file('data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')\n",
+        "palisades = gpd.read_file('data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp')"
+      ],
+      "id": "bb063dca",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Preliminary Fire Data Exploration:\n"
+      ],
+      "id": "31f5e7d7"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Check CRS and projection of GeoDataFrames\n",
+        "print('Eaton CRS:', eaton.crs)\n",
+        "print('Palisades CRS:', palisades.crs)\n",
+        "\n",
+        "print('Eaton GeoDataFrame is geographic:', eaton.crs.is_geographic)\n",
+        "print('Palisades GeoDataFrame is geographic:', palisades.crs.is_geographic)\n"
+      ],
+      "id": "af14d543",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## 2. Fire Perimeter Data Exploration\n",
+        "\n",
+        "The CRSs' of the Eaton perimeter data and the Palisades perimeter dataframes match (EPSG:4269). Additionally, the projections are both geographic.\n",
+        "\n",
+        "### Preliminary Landsat Data Exploration\n"
+      ],
+      "id": "fcecaa9f"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Import landsat 8 data using xr.open_dataset()\n",
+        "# Check landsat variables, dimensions, and coordinates\n",
+        "with xr.open_dataset('data/landsat8-2025-02-23-palisades-eaton.nc') as landsat:\n",
+        "    print(landsat.info())"
+      ],
+      "id": "648406ff",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## 3. NetCDF data import and exploration\n",
+        "\n",
+        "The dimensions of the landsat 8 data are 1418 by 2742. The x and y coordinates are both measured in meters. Notable variables include x & y coordinates, time (datetime64), red, green, blue, nir, and swir bands.\n",
+        "\n",
+        "## 4. Restoring geospatial information\n"
+      ],
+      "id": "7654feb9"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Check CRS of landsat 8 data\n",
+        "print(landsat.rio.crs)\n",
+        "# 'None'"
+      ],
+      "id": "96ee1fc8",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Recheck CRS using .crs_wkt\n",
+        "print(landsat.spatial_ref.crs_wkt)\n",
+        "# CRS is EPSG 32611"
+      ],
+      "id": "e90bd86b",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Use rio.write_crs() to manually set CRS of landsat\n",
+        "landsat.rio.write_crs(32611, inplace = True)\n",
+        "\n",
+        "# Verify CRS of landsat dataframe\n",
+        "print(landsat.rio.crs)"
+      ],
+      "id": "fc9031e3",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## 5. True Color Image\n"
+      ],
+      "id": "39388acf"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# a. Plot landsat rgb \n",
+        "landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow()"
+      ],
+      "id": "bffeb8b3",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# b. Select red, green, and blue bands \n",
+        "landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow(robust = True)"
+      ],
+      "id": "5a1bccfa",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# c. To resolve the other warning, identify which bands have nan values. \n",
+        "# d. Use the .fillna() method for xarray.Dataset to replace any nan values in the Landsat data with zero \n",
+        "landsat = landsat.fillna(0)"
+      ],
+      "id": "f6a38ca3",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# e. Create a new true color image that gets plotted without warnings \n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "landsat[['red', 'green', 'blue']].to_dataarray().plot.imshow(ax = ax, robust = True)\n",
+        "\n",
+        "plt.title('Palisade and Eaton Fire Imagery (2025)')"
+      ],
+      "id": "fd4c3d98",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "f.  In a markdown cell write a brief explanantion comparing the outputs for parts (a) and (e) The output for part (a) included values outside the range of the 2nd and 98th percentile which includes the most extreme values. The output for part (e) sets the vmin and vmax, by default, to the 2nd and 98th percentile values which excludes the extreme values. We then filled the NA values with 0 which allowed us to plot the landsat values properly this time.\n",
+        "\n",
+        "## 6. False Color Image\n",
+        "\n",
+        "Without creating any new variables, create a false color, image, by plotting the shortwave infrared (swirr22), near-infrared, and red variables (in that order).\n"
+      ],
+      "id": "5fb7e686"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Plot false color image using shortwave infrared, near-infrared, and red \n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(ax = ax, robust = True)\n",
+        "\n",
+        "plt.title('False Color Image of Eaton and Palisades Fires (2025)')"
+      ],
+      "id": "7492187f",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## 7. Map\n",
+        "\n",
+        "a.  Create a map showing the shortwave infrared/near-infrared/red false color image together with both fire perimeters. Customize it appropriately including, at least, an informative title and legend. You may also want to include text on the map to identify which fire is which.\n",
+        "\n",
+        "b.  Write a figure description for the map including a brief explanantion of how false color imagery is being used.\n"
+      ],
+      "id": "facf86b3"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Changing CRSs' of Eaton and Palisades to match landsat data (EPSG:32611)\n",
+        "eaton = eaton.to_crs(landsat.rio.crs)\n",
+        "\n",
+        "palisades = palisades.to_crs(landsat.rio.crs)\n",
+        "\n",
+        "assert eaton.crs == landsat.rio.crs, 'CRS do not match!'\n",
+        "assert palisades.crs == landsat.rio.crs, 'CRS do not match!'"
+      ],
+      "id": "51405b91",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Concatonate both Eaton and Palisades fire perimeters \n",
+        "both_fires = pd.concat([eaton, palisades])\n",
+        "\n",
+        "# Assert both_fires match CRS of landsat data\n",
+        "assert both_fires.crs == landsat.rio.crs"
+      ],
+      "id": "b7705eff",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initialize map\n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "# Plot shortwave, near-infrared, and red \n",
+        "landsat[['swir22', 'nir08', 'red']].to_dataarray().plot.imshow(ax = ax, robust = True)\n",
+        "\n",
+        "# Rotate x-axis values\n",
+        "plt.xticks(rotation = 45)\n",
+        "\n",
+        "# Add title\n",
+        "plt.title('False Color Imaging of Eaton and Palisades Fire Perimeters (2025)')\n",
+        "\n",
+        "# Create boundary for Eaton and Palisades\n",
+        "eaton.boundary.plot(ax = ax, color = 'orange', label = 'Eaton Fire', linewidth = 0.75)\n",
+        "palisades.boundary.plot(ax = ax, color = 'red', label = 'Palisades Fire', linewidth = 0.75)\n",
+        "\n",
+        "# For loop for names labels \n",
+        "for n, name in zip(range(0, 2), both_fires['FIRE_NAME']):\n",
+        "    ax.text(both_fires.centroid.iloc[n].x, \n",
+        "            both_fires.centroid.iloc[n].y + 7500, \n",
+        "            name, \n",
+        "            fontsize = 9, \n",
+        "            color = 'white',\n",
+        "            ha = 'center',\n",
+        "            backgroundcolor = 'black')\n",
+        "    \n",
+        "# Position legend in the bottom left\n",
+        "plt.legend(loc = 'lower left')"
+      ],
+      "id": "2870a5d9",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Final Map Reflection\n",
+        "\n",
+        "The false color imagery is of the Palisades and Eaton fire as captured by Landsat 8 on February 23, 2025. The false color imagery is displayed using shortwave infrared (swir22) in the red channel, near-infrared (nir08) in the green channel, and red in the blue channel. The Eaton fire perimeter is indicated using orange and the Eaton fire is indicated using red. The colors within them are reflecting the shortwave infrared which is causing them to stand out more than the surrounding green vegetation which is reflected by the near-infrared.\n",
+        "\n",
+        "# Part 2: Analysis of Social Dimensions of Eaton and Palisades Fire\n"
+      ],
+      "id": "12a2645c"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "### Purpose: \n",
+        "\n",
+        "The following analysis is focuses on the environmental justice aspect of the Eaton and Palisades wildfires that occured in January of 2025. The data used in the analysis is through the Environmental Justice Index (EJI) which uses census tract data to measure variables such as minority populations, unemployement, and elderly populations. \n",
+        "\n",
+        "The goal with this analysis is to compare census tracts using the EJI data within the two perimeters of the respective fires. \n",
+        "\n",
+        "### Highlights: \n",
+        "\n",
+        "- Combined EJI data with with fire perimeter data, ensuring CRSs match with assert statements \n",
+        "\n",
+        "- Comparing spatial joining and clipping methods with `gpd.sjoin()` and `gpd.clip()` visualizing both methods through maps\n",
+        "\n",
+        "- Used OpenStreetMap (OSM) basemaps to project perimeters and census tracts which show roads and neighborhoods\n",
+        "\n",
+        "- Primary finding: age vulnerability differs between the Eaton and Palisades fire areas \n",
+        "\n",
+        "### Datasets: \n",
+        "\n",
+        "- Environmental Justice Index: Data retrieved from the EJI tool which can be found [here](https://www.atsdr.cdc.gov/place-health/php/eji/eji-data-download.html). The analysis uses data from 2024. The EJI focusses on aspects of communities that leave them vulnerable to pollution burden and other environmental justices. \n",
+        "\n",
+        "- Eaton and Palisades Fire Perimeter Data: GeoDataFrames of fire perimeter data from the Los Angeles County ArcGIS hub via CAL FIRE. \n"
+      ],
+      "id": "0920eeb9",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Import packages\n",
+        "import os\n",
+        "import numpy as np\n",
+        "import pandas as pd\n",
+        "import geopandas as gpd\n",
+        "import xarray as xr\n",
+        "import matplotlib.pyplot as plt\n",
+        "import matplotlib.patches as mpatches\n",
+        "import rioxarray as rio\n",
+        "import contextily as ctx\n",
+        "\n",
+        "# Import fire perimeter data\n",
+        "eaton = gpd.read_file('data/Eaton_Perimeter_20250121/Eaton_Perimeter_20250121.shp')\n",
+        "palisades = gpd.read_file('data/Palisades_Perimieter_20250121/Palisades_Perimieter_20250121.shp')"
+      ],
+      "id": "5750507f",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# URL for fire perimeters\n",
+        "service_url = 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/1/query?where=1%3D1&outFields=*&f=geojson'\n",
+        "\n",
+        "# Reading in fire perimeters file from URL\n",
+        "fire_perimeters = gpd.read_file(service_url)\n",
+        "\n",
+        "fire_perimeters.to_file('fire_perimeters.gpkg', driver = 'GPKG')\n",
+        "\n",
+        "# Selecting geometries of fire perimeters for eaton and palisades fires\n",
+        "la_fires = fire_perimeters.loc[(fire_perimeters['FIRE_NAME'].isin(['EATON', 'PALISADES'])), 'geometry']\n",
+        "\n",
+        "\n",
+        "# Read in EJI metadata\n",
+        "eji_dictionary = pd.read_csv('data/EJI_2024_California/EJI_DATADICTIONARY_2024.csv',\n",
+        "                             skiprows=1,\n",
+        "                             encoding='cp1252')\n",
+        "\n",
+        "# Read in actual EJI data\n",
+        "eji_data = gpd.read_file(os.path.join('data', 'EJI_2024_California', 'EJI_2024_California.gdb'))\n",
+        "\n",
+        "\n",
+        "# Clean names\n",
+        "eji_dictionary['2024 VARIABLE NAME'] = eji_dictionary['2024 VARIABLE NAME'].str.strip()\n",
+        "\n",
+        "\n",
+        "pd.set_option('display.max_colwidth', 120)\n",
+        "eji_dictionary.loc[eji_dictionary['MODULE'] == 'SVM', ['2024 VARIABLE NAME', '2024 VARIABLE DESCRIPTION', 'DOMAIN']]"
+      ],
+      "id": "00c19310",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## 2. Polygon Intersection\n"
+      ],
+      "id": "9dc3d66f"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initial data exploration for Eaton\n",
+        "\n",
+        "# Get general information\n",
+        "eaton.info()\n",
+        "\n",
+        "# Shape of geodataframe\n",
+        "eaton.shape\n",
+        "\n",
+        "# Check CRS of geodataframe\n",
+        "print(f\"CRS of Eaton Fire data is:\", eaton.crs)"
+      ],
+      "id": "9bae167b",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initial data exploration of Palisades\n",
+        "\n",
+        "# Get general information\n",
+        "palisades.info()\n",
+        "\n",
+        "# Shape of geodataframe\n",
+        "palisades.shape\n",
+        "\n",
+        "# Check CRS of geodataframe\n",
+        "print(f\"CRS of Palisades Fire data is:\", palisades.crs)"
+      ],
+      "id": "28d9644f",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initial data exploration of EJI data\n",
+        "\n",
+        "# Get general information\n",
+        "eji_data.info()\n",
+        "\n",
+        "# Shape of geodataframe\n",
+        "eji_data.shape\n",
+        "\n",
+        "# Check CRS of geodataframe\n",
+        "print(f\"CRS of EJI data is:\", eji_data.crs)"
+      ],
+      "id": "1204f739",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Check if CRS match using assertion\n",
+        "assert palisades.crs == eaton.crs, 'CRS does not match.'\n",
+        "assert palisades.crs == eji_data.crs, 'EJI CRS does not match'"
+      ],
+      "id": "9f7d0ba6",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Results of data exploration\n",
+        "\n",
+        "Based on an initial check, the CRS of the Eaton and Palisades fire perimeter data are the same. The EJI data CRS will need to be changed to match these.\n"
+      ],
+      "id": "99d1a145"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Change CRS of EJI data\n",
+        "eji_data = eji_data.to_crs(palisades.crs)"
+      ],
+      "id": "d842b37f",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Spatially Joining\n",
+        "\n",
+        "Now that the data has been transformed, I can spatially join the EJI data with the Palisades fire perimeter data using `geopandas.sjoin()`. This will return a `geopandas.GeoDataFrame` with the census tracts that intersect with the Palisades fire perimeter.\n"
+      ],
+      "id": "df6951f7"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Spatial join of EJI and Palisades \n",
+        "ej_palisades = gpd.sjoin(eji_data, palisades)"
+      ],
+      "id": "d56db73d",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Spatial join of EJI and Eaton\n",
+        "ej_eaton = gpd.sjoin(eji_data, eaton)"
+      ],
+      "id": "dabf66a2",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Palisades exploratory map\n",
+        "\n",
+        "Now that I've joined, I can create a map to help visualize the census tracts intersecting with the Palisades fire perimeter and the perimeter itself.\n"
+      ],
+      "id": "3fa218f5"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initialize empty figure\n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "# Add eaton census tracts and fire perimeter\n",
+        "ej_palisades.plot(\n",
+        "  ax=ax, \n",
+        "  color='lightsteelblue',\n",
+        "  edgecolor='midnightblue', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.5, \n",
+        "  label='Census Tracts'\n",
+        ")\n",
+        "\n",
+        "# Remove axis\n",
+        "ax.axis('off')\n",
+        "\n",
+        "palisades.plot(\n",
+        "  ax=ax, \n",
+        "  color='red',\n",
+        "  edgecolor='darkred', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Palisades Perimeter'\n",
+        ")\n",
+        "\n",
+        "# Remove axis titles for right figure\n",
+        "ax.axis('off')\n",
+        "\n",
+        "# Add legend\n",
+        "handles = [\n",
+        "    mpatches.Patch(facecolor='lightsteelblue', edgecolor='midnightblue',\n",
+        "                   alpha=0.6, label='Census Tracts'),\n",
+        "    mpatches.Patch(facecolor='red', edgecolor='darkred',\n",
+        "                   alpha=0.4, label='Palisades Fire Perimeter'),\n",
+        "]\n",
+        "ax.legend(handles=handles, loc='upper left')\n",
+        "# Add titles \n",
+        "ax.set_title('Palisades Fire and Palisades Census Tracts', fontsize=16)\n",
+        "\n",
+        "\n",
+        "plt.show()"
+      ],
+      "id": "737b31bb",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Palisades exploratory map analysis\n",
+        "\n",
+        "Based on the map, we can see that the Palisades fire perimeter occupies a majority of the census tracts within the county. The fire appears to have also been contained within the center of the county.\n",
+        "\n",
+        "### Eaton exploratory map\n"
+      ],
+      "id": "4e17b33d"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Initialize empty figure\n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "# Add eaton census tracts and fire perimeter\n",
+        "ej_eaton.plot(\n",
+        "  ax=ax, \n",
+        "  color='lightsteelblue',\n",
+        "  edgecolor='midnightblue', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.5, \n",
+        "  label='Census Tracts'\n",
+        ")\n",
+        "\n",
+        "eaton.plot(\n",
+        "  ax=ax, \n",
+        "  color='red',\n",
+        "  edgecolor='darkred', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Eaton Perimeter'\n",
+        ")\n",
+        "\n",
+        "\n",
+        "# Remove axis\n",
+        "ax.axis('off')\n",
+        "\n",
+        "\n",
+        "# Remove axis titles for right figure\n",
+        "ax.axis('off')\n",
+        "\n",
+        "# Add legend\n",
+        "handles = [\n",
+        "    mpatches.Patch(facecolor='lightsteelblue', edgecolor='midnightblue',\n",
+        "                   alpha=0.6, label='Census Tracts'),\n",
+        "    mpatches.Patch(facecolor='red', edgecolor='darkred',\n",
+        "                   alpha=0.4, label='Eaton Fire Perimeter'),\n",
+        "]\n",
+        "ax.legend(handles=handles, loc='upper right')\n",
+        "# Add titles \n",
+        "ax.set_title('Eaton Fire and Eaton Census Tracts', fontsize=16)\n",
+        "\n",
+        "\n",
+        "plt.show()"
+      ],
+      "id": "f211d216",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "### Eaton exploratory map analysis\n",
+        "\n",
+        "The Eaton fire affected a much smaller area than the Palisades fire did. The fire appears to have been contained to the South of the county, perhaps a much more congested area given the underlying census tracts.\n",
+        "\n",
+        "## 3. Polygon Clipping\n"
+      ],
+      "id": "7b835227"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Clip census tracts to Palisades fire perimeter\n",
+        "palisades_clip = gpd.clip(ej_palisades, palisades)"
+      ],
+      "id": "27b1438f",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Map of Palisades clipping \n",
+        "\n",
+        "# Initialize empty figure\n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "# Add Palisades census tracts and fire perimeter\n",
+        "palisades_clip.plot(\n",
+        "  ax=ax, \n",
+        "  color='lightsteelblue',\n",
+        "  edgecolor='midnightblue', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Palisades Perimeter'\n",
+        ")\n",
+        "\n",
+        "palisades.plot(\n",
+        "  ax=ax, \n",
+        "  color='red',\n",
+        "  edgecolor='darkred', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Palisades Perimeter'\n",
+        ")\n",
+        "\n",
+        "# Remove axis\n",
+        "ax.axis('off')\n",
+        "\n",
+        "\n",
+        "# Remove axis titles for right figure\n",
+        "ax.axis('off')\n",
+        "\n",
+        "# Add legend\n",
+        "handles = [\n",
+        "    mpatches.Patch(facecolor='red', edgecolor='darkred',\n",
+        "                   alpha=0.4, label='Palisades Fire Perimeter'),\n",
+        "]\n",
+        "ax.legend(handles=handles, loc='upper right')\n",
+        "\n",
+        "\n",
+        "# Add titles \n",
+        "ax.set_title('Palisades Fire Perimeter and Affected Census Tracts', fontsize=16)\n",
+        "\n",
+        "\n",
+        "plt.show()"
+      ],
+      "id": "45c06684",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Clip census tracts for Eaton fire perimeter \n",
+        "eaton_clip = gpd.clip(ej_eaton, eaton)"
+      ],
+      "id": "8db9e387",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "```{# Map of Eaton clipping}\n",
+        "\n",
+        "# Initialize empty figure\n",
+        "fig, ax = plt.subplots()\n",
+        "\n",
+        "# Add Palisades census tracts and fire perimeter\n",
+        "eaton_clip.plot(\n",
+        "  ax=ax, \n",
+        "  color='lightsteelblue',\n",
+        "  edgecolor='midnightblue', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Eaton Perimeter Census Tract'\n",
+        ")\n",
+        "\n",
+        "eaton.plot(\n",
+        "  ax=ax, \n",
+        "  color='red',\n",
+        "  edgecolor='darkred', \n",
+        "  linewidth=0.4,\n",
+        "  alpha=0.6, \n",
+        "  label='Eaton Perimeter'\n",
+        ")\n",
+        "\n",
+        "# Remove axis\n",
+        "ax.axis('off')\n",
+        "\n",
+        "\n",
+        "# Remove axis titles for right figure\n",
+        "ax.axis('off')\n",
+        "\n",
+        "# Add legend\n",
+        "handles = [\n",
+        "    mpatches.Patch(facecolor='red', edgecolor='darkred',\n",
+        "                   alpha=0.4, label='Eaton Fire Perimeter'),\n",
+        "]\n",
+        "ax.legend(handles=handles, loc='upper right')\n",
+        "\n",
+        "\n",
+        "# Add titles \n",
+        "ax.set_title('Eaton Fire Perimeter and Affected Census Tracts', fontsize=16)\n",
+        "\n",
+        "\n",
+        "plt.show(){python}\n",
+        "\n",
+        "```\n",
+        "\n",
+        "### Spatial join vs. clipping\n",
+        "\n",
+        "Based on the two sets of visualizations, the primary difference between spatial join and clipping is that spatial join retains both data depending on the type of join. Clipping will clip the data, removing it from whichever set isn't overlapping on the other. Thus, clipping in this instance resulted in the extent of the second input of the argument (Eaton/Palisades perimeter).\n",
+        "\n",
+        "The clipping does not represent the people within the clipped extent. The EJI values represnt values at the census level and the clipped portions only show a small percentage of that. In other words, clipping does not change any values or represent the clipped portions of a census tract. There's not underlying transformation taking place."
+      ],
+      "id": "dcb146c8"
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "name": "python3",
+      "language": "python",
+      "display_name": "Python 3 (ipykernel)",
+      "path": "/opt/anaconda3/share/jupyter/kernels/python3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}
